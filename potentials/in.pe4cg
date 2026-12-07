@@ -1,0 +1,53 @@
+units 		real
+dimension 	3
+boundary 	p p p
+atom_style 	molecular
+neighbor 	2.0 bin
+neigh_modify 	every 1 delay 0 check yes
+
+read_restart  cg4-1000-4000_newa.rst
+#read_data lammps_1000-1000
+
+special_bonds 	lj 0.0 1.0 1.0 angle yes dihedral yes
+
+#reset_timestep 0
+
+#Pairwise Potential
+pair_style 	table spline 1000 
+pair_coeff 	1 1 ../CG_CG.pot_new Nonbonded_AA
+pair_coeff 	1 2 ../CG_CG.pot_new Nonbonded_AA
+pair_coeff 	2 2 ../CG_CG.pot_new Nonbonded_AA
+pair_modify 	tail yes
+
+#Bonds
+bond_style 	table spline 2500
+bond_coeff 	1 ../pe4_bond_opls.txt Bonded_b1
+
+#Angles
+angle_style 	table spline 9000
+angle_coeff 	1 ../pe4_angle_opls.txt Angle_ang
+
+#Fix and Run
+fix	3 all nve 
+fix     2 all langevin 500.0 500.0 20000.0 84646871
+fix     4 all momentum 1 linear 1 1 1
+write_data lammps_4000
+
+compute p all pressure thermo_temp
+fix 33 all ave/time 5 2000 10000 c_p[1] c_p[2] c_p[3] c_p[4] c_p[5] c_p[6] file press_1000-4000_new.84
+#fix 34 all ave/time 5 20 100 c_p[1] c_p[2] c_p[3] c_p[4] c_p[5] c_p[6] file press_1000-4000_new.62a
+
+timestep	20.0
+thermo 		200000
+thermo_style 	custom step temp press density cpu 
+restart 	400000 cg4-1000-4000_newa.rst cg4-1000-4000_newb.rst
+fix gcorr all ave/correlate/long 1 100000 &
+     c_p[4] c_p[5] c_p[6] &
+     type auto title1 "Shear Stress Autocorrelations" nlen 16 ncount 2 ncorr 30 &
+     file stress_autocorr_1000-2560_1.out overwrite
+
+
+
+dump 		1 all custom 1000000 dump.all_1000-4000_new.84 id type x y z ix iy iz 
+dump_modify 1 sort id
+run 	900000000

@@ -1,0 +1,59 @@
+# One-rate exploratory uniaxial extension from the completed CG4 relaxation.
+units          real
+atom_style     molecular
+read_restart   relaxed_final.restart
+
+# Replace the relaxation-stage DPD thermostat overlay with the conservative
+# supplied CG4 table. Thermostatting during flow is performed by SLLOD below.
+pair_style     table spline 1000
+pair_coeff     1 1 ../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     1 2 ../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     2 2 ../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+bond_style     table spline 2500
+bond_coeff     1 ../../potentials/pe4_bond_opls.txt Bonded_b1
+angle_style    table spline 9000
+angle_coeff    1 ../../potentials/pe4_angle_opls.txt Angle_ang
+
+neighbor       2.0 bin
+neigh_modify   every 1 delay 0 check yes
+comm_modify    vel yes
+timestep       20.0
+
+thermo         10
+print "PRE-FLOW BASELINE: 2000 steps at 500 K"
+compute        Tbase all temp
+compute        Pbase all pressure Tbase
+thermo_style   custom step c_Tbase c_Pbase[1] c_Pbase[2] c_Pbase[3] density lx ly lz
+thermo_modify  flush yes
+fix            base all nvt temp 500.0 500.0 20000.0
+fix            baseout all ave/time 10 1 10 c_Tbase c_Pbase[1] c_Pbase[2] c_Pbase[3] file baseline_stress.dat
+run            2000
+unfix          baseout
+unfix          base
+uncompute      Pbase
+uncompute      Tbase
+
+# True strain rates: epsilon_zz = +5e-6 fs^-1, epsilon_xx=epsilon_yy=-2.5e-6 fs^-1.
+# A 15000-step run at dt=20 fs accumulates Hencky strain 1.5 along z.
+print "FLOW: uniaxial extension along z, rate 5e-6 fs^-1, target Hencky strain 1.5"
+fix            deform all deform 1 x trate -2.5e-6 y trate -2.5e-6 z trate 5.0e-6 remap v units box
+fix            flow all nvt/sllod temp 500.0 500.0 20000.0
+fix            mom all momentum 100 linear 1 1 1
+compute        Pflow all pressure flow_temp
+thermo_style   custom step c_flow_temp c_Pflow[1] c_Pflow[2] c_Pflow[3] c_Pflow[4] c_Pflow[5] c_Pflow[6] density lx ly lz
+thermo_modify  flush yes
+fix            flowout all ave/time 10 1 10 c_flow_temp c_Pflow[1] c_Pflow[2] c_Pflow[3] c_Pflow[4] c_Pflow[5] c_Pflow[6] file extension_stress.dat
+dump           trj all custom 50 extension.lammpstrj id mol type x y z ix iy iz
+dump_modify    trj sort id
+run            15000
+
+unfix          flowout
+undump         trj
+unfix          mom
+thermo_style   custom step temp press density lx ly lz
+thermo_modify  flush yes
+uncompute      Pflow
+unfix          flow
+unfix          deform
+write_data     extension_final.data
+write_restart  extension_final.restart

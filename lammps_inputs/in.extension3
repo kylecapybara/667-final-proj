@@ -1,0 +1,32 @@
+# Continue from the second balanced extension without overwriting prior outputs.
+units          real
+atom_style     molecular
+read_restart   ../../extension2_cases/cg4_shear_aim2_b03_a24_r02/extension2_final.restart
+special_bonds  lj 0.0 1.0 1.0 angle yes dihedral yes
+pair_style     hybrid/overlay table spline 1000 dpd/tstat 500.0 500.0 5.625 6910043
+pair_coeff     1 1 table ../../../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     1 1 dpd/tstat 292.02013677 5.625
+pair_coeff     1 2 table ../../../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     1 2 dpd/tstat 292.02013677 5.625
+pair_coeff     2 2 table ../../../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     2 2 dpd/tstat 292.02013677 5.625
+bond_style     table spline 2500
+bond_coeff     1 ../../../../potentials/pe4_bond_opls.txt Bonded_b1
+angle_style    table spline 9000
+angle_coeff    1 ../../../../potentials/pe4_angle_opls.txt Angle_ang
+neighbor       2.0 bin
+neigh_modify   every 1 delay 0 check yes
+comm_modify    vel yes
+timestep       10.0
+fix            integ all nve
+thermo         1000
+thermo_style   custom step temp etotal press density pxx pyy pzz pxy lx ly lz
+thermo_modify  flush yes
+# Balanced 26.50426 ns full-potential extension; dump cadence is 0.4 ns.
+restart        100000 restart.extension3.*.bin
+dump           extension all custom 40000 dump.extension3.lammpstrj id mol type x y z ix iy iz
+dump_modify    extension sort id
+run            2650426
+unfix          integ
+write_data     extension3_final.data
+write_restart  extension3_final.restart

@@ -1,0 +1,139 @@
+# CG4 aim1 topology, replica 2
+units          real
+dimension      3
+boundary       p p p
+atom_style     molecular
+read_data      branched.data
+
+special_bonds  lj 0.0 1.0 1.0 angle yes dihedral yes
+neighbor       2.0 bin
+neigh_modify   every 1 delay 0 check yes
+comm_modify    vel yes
+
+bond_style     table spline 2500
+bond_coeff     1 ../../potentials/pe4_bond_opls.txt Bonded_b1
+angle_style    table spline 9000
+angle_coeff    1 ../../potentials/pe4_angle_opls.txt Angle_ang
+
+timestep       20.0
+velocity       all create 500.0 6677403 mom yes rot yes dist gaussian
+fix            integ all nve
+thermo         1000
+thermo_style   custom step temp pe ke etotal press density pxx pyy pzz cpu
+thermo_modify  flush yes
+dump           trj all custom 10000 dump.relax.lammpstrj id mol type x y z ix iy iz
+dump_modify    trj sort id
+restart        100000 restart.*.bin
+
+# Reduced-unit mapping used for the DPD stages:
+# kBT=0.99360213 kcal/mol; rc=5.625 A; m=56.108 g/mol;
+# tau_DPD=4383.682 fs; gamma=292.020137 in real-unit force/velocity units.
+# The final DPD amplitude matches the finite tabulated CG4 repulsive core.
+pair_style     dpd 500.0 5.625 6677401
+
+print "Stage 2: soft DPD equilibration for 500 tau_DPD"
+pair_coeff     1 1 4.41600946 292.02013677 5.625
+pair_coeff     1 2 4.41600946 292.02013677 5.625
+pair_coeff     2 2 4.41600946 292.02013677 5.625
+run            109592
+write_data     after_dpd.data
+write_restart  after_dpd.restart
+
+print "Stage 3: ramp DPD amplitude from 25 to 100 kBT/rc over 5.5 tau_DPD"
+pair_coeff     1 1 5.07841088 292.02013677 5.625
+pair_coeff     1 2 5.07841088 292.02013677 5.625
+pair_coeff     2 2 5.07841088 292.02013677 5.625
+run            61
+pair_coeff     1 1 5.74081230 292.02013677 5.625
+pair_coeff     1 2 5.74081230 292.02013677 5.625
+pair_coeff     2 2 5.74081230 292.02013677 5.625
+run            61
+pair_coeff     1 1 6.40321372 292.02013677 5.625
+pair_coeff     1 2 6.40321372 292.02013677 5.625
+pair_coeff     2 2 6.40321372 292.02013677 5.625
+run            61
+pair_coeff     1 1 7.06561514 292.02013677 5.625
+pair_coeff     1 2 7.06561514 292.02013677 5.625
+pair_coeff     2 2 7.06561514 292.02013677 5.625
+run            61
+pair_coeff     1 1 7.72801656 292.02013677 5.625
+pair_coeff     1 2 7.72801656 292.02013677 5.625
+pair_coeff     2 2 7.72801656 292.02013677 5.625
+run            61
+pair_coeff     1 1 8.39041798 292.02013677 5.625
+pair_coeff     1 2 8.39041798 292.02013677 5.625
+pair_coeff     2 2 8.39041798 292.02013677 5.625
+run            61
+pair_coeff     1 1 9.05281940 292.02013677 5.625
+pair_coeff     1 2 9.05281940 292.02013677 5.625
+pair_coeff     2 2 9.05281940 292.02013677 5.625
+run            60
+pair_coeff     1 1 9.71522082 292.02013677 5.625
+pair_coeff     1 2 9.71522082 292.02013677 5.625
+pair_coeff     2 2 9.71522082 292.02013677 5.625
+run            60
+pair_coeff     1 1 10.37762224 292.02013677 5.625
+pair_coeff     1 2 10.37762224 292.02013677 5.625
+pair_coeff     2 2 10.37762224 292.02013677 5.625
+run            60
+pair_coeff     1 1 11.04002366 292.02013677 5.625
+pair_coeff     1 2 11.04002366 292.02013677 5.625
+pair_coeff     2 2 11.04002366 292.02013677 5.625
+run            60
+pair_coeff     1 1 11.70242508 292.02013677 5.625
+pair_coeff     1 2 11.70242508 292.02013677 5.625
+pair_coeff     2 2 11.70242508 292.02013677 5.625
+run            60
+pair_coeff     1 1 12.36482650 292.02013677 5.625
+pair_coeff     1 2 12.36482650 292.02013677 5.625
+pair_coeff     2 2 12.36482650 292.02013677 5.625
+run            60
+pair_coeff     1 1 13.02722792 292.02013677 5.625
+pair_coeff     1 2 13.02722792 292.02013677 5.625
+pair_coeff     2 2 13.02722792 292.02013677 5.625
+run            60
+pair_coeff     1 1 13.68962934 292.02013677 5.625
+pair_coeff     1 2 13.68962934 292.02013677 5.625
+pair_coeff     2 2 13.68962934 292.02013677 5.625
+run            60
+pair_coeff     1 1 14.35203076 292.02013677 5.625
+pair_coeff     1 2 14.35203076 292.02013677 5.625
+pair_coeff     2 2 14.35203076 292.02013677 5.625
+run            60
+pair_coeff     1 1 15.01443218 292.02013677 5.625
+pair_coeff     1 2 15.01443218 292.02013677 5.625
+pair_coeff     2 2 15.01443218 292.02013677 5.625
+run            60
+pair_coeff     1 1 15.67683360 292.02013677 5.625
+pair_coeff     1 2 15.67683360 292.02013677 5.625
+pair_coeff     2 2 15.67683360 292.02013677 5.625
+run            60
+pair_coeff     1 1 16.33923502 292.02013677 5.625
+pair_coeff     1 2 16.33923502 292.02013677 5.625
+pair_coeff     2 2 16.33923502 292.02013677 5.625
+run            60
+pair_coeff     1 1 17.00163644 292.02013677 5.625
+pair_coeff     1 2 17.00163644 292.02013677 5.625
+pair_coeff     2 2 17.00163644 292.02013677 5.625
+run            60
+pair_coeff     1 1 17.66403785 292.02013677 5.625
+pair_coeff     1 2 17.66403785 292.02013677 5.625
+pair_coeff     2 2 17.66403785 292.02013677 5.625
+run            60
+
+write_data     after_push.data
+write_restart  after_push.restart
+
+print "Stage 4: full CG4 tabulated interaction plus DPD thermostat for 10000 tau_CG"
+pair_style     hybrid/overlay table spline 1000 dpd/tstat 500.0 500.0 5.625 6677402
+pair_coeff     1 1 table ../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     1 2 table ../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     2 2 table ../../potentials/CG_CG.pot_new Nonbonded_AA 11.925
+pair_coeff     1 1 dpd/tstat 292.02013677 5.625
+pair_coeff     1 2 dpd/tstat 292.02013677 5.625
+pair_coeff     2 2 dpd/tstat 292.02013677 5.625
+
+run            0
+run            1325213
+write_data     relaxed_final.data
+write_restart  relaxed_final.restart
